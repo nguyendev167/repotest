@@ -150,44 +150,68 @@ function validateHistory(body, scenario, forFeedback = false) {
   return { scenario, history };
 }
 
-function safeList(value, maxItems, maxLength) {
-  if (!Array.isArray(value) || value.length > maxItems) throw new Error('Invalid AI list');
-  return value.map((item) => {
-    if (typeof item !== 'string' || !item.trim() || item.length > maxLength) throw new Error('Invalid AI text');
-    return item.trim();
-  });
+// Model output is checked for the parts the UI relies on (a reply; a summary and exactly the four
+// rubric keys with a 1-5 score), while harmless drift is tolerated: numbers as strings, overlong
+// text (cut), extra list items (dropped), a missing optional list (empty).
+function clip(value, max) {
+  if (typeof value !== 'string') return '';
+  const text = value.trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
 
-function normalizeAiResult(raw, type) {
-  const value = JSON.parse(raw);
+function safeList(value, maxItems, maxLength) {
+  if (value == null) return [];
+  if (!Array.isArray(value)) throw new Error('Invalid AI list');
+  return value.map((item) => clip(item, maxLength)).filter(Boolean).slice(0, maxItems);
+}
+
+const criterionAliases = { negotiationphrases: 'negotiation_phrases', phrases: 'negotiation_phrases', negotiation_phrase: 'negotiation_phrases' };
+
+function criterionKey(value) {
+  const key = String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  return criteriaKeys.includes(key) ? key : criterionAliases[key.replace(/_/g, '')] || criterionAliases[key] || key;
+}
+
+export function normalizeAiResult(raw, type) {
+  // Some models wrap JSON in a ```json fence even when asked for JSON only.
+  const value = JSON.parse(String(raw).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid AI response');
   if (type === 'turn') {
-    if (typeof value.reply !== 'string' || !value.reply.trim() || value.reply.length > 800) throw new Error('Invalid AI reply');
-    return { reply: value.reply.trim() };
+    const reply = clip(value.reply, 800);
+    if (!reply) throw new Error('Invalid AI reply');
+    return { reply };
   }
-  if (typeof value.summary !== 'string' || !value.summary.trim() || value.summary.length > 800) throw new Error('Invalid AI summary');
-  if (!Array.isArray(value.criteria) || value.criteria.length !== criteriaKeys.length) throw new Error('Invalid AI criteria');
-  const criteria = value.criteria.map((item) => {
-    if (!item || !criteriaKeys.includes(item.key) || !Number.isInteger(item.score) || item.score < 1 || item.score > 5 || typeof item.comment !== 'string' || !item.comment.trim() || item.comment.length > 500) {
-      throw new Error('Invalid AI criterion');
-    }
-    return { key: item.key, score: item.score, comment: item.comment.trim() };
-  });
-  if (new Set(criteria.map((item) => item.key)).size !== criteriaKeys.length) throw new Error('Duplicate AI criterion');
-  const rewrites = value.rewrites;
-  if (!Array.isArray(rewrites) || rewrites.length > 5) throw new Error('Invalid AI rewrites');
+  const summary = clip(value.summary, 800);
+  if (!summary) throw new Error('Invalid AI summary');
+  // Accept criteria as an array of {key, score, comment} or as an object keyed by criterion.
+  const list = Array.isArray(value.criteria)
+    ? value.criteria
+    : value.criteria && typeof value.criteria === 'object'
+      ? Object.entries(value.criteria).map(([key, item]) => ({ key, ...(item && typeof item === 'object' ? item : { score: item }) }))
+      : null;
+  if (!list) throw new Error('Invalid AI criteria');
+  const byKey = new Map();
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const key = criterionKey(item.key ?? item.name ?? item.criterion);
+    const score = Math.round(Number(item.score));
+    const comment = clip(item.comment ?? item.reason ?? item.feedback, 500);
+    if (criteriaKeys.includes(key) && !byKey.has(key) && score >= 1 && score <= 5 && comment) byKey.set(key, { key, score, comment });
+  }
+  const missing = criteriaKeys.filter((key) => !byKey.has(key));
+  if (missing.length) throw new Error(`Invalid AI criteria (missing ${missing.join(', ')})`);
+  const rewrites = (Array.isArray(value.rewrites) ? value.rewrites : [])
+    .map((item) => item && typeof item === 'object'
+      ? { original: clip(item.original, 500), better: clip(item.better, 500), why: clip(item.why, 500) }
+      : null)
+    .filter((item) => item && item.original && item.better && item.why)
+    .slice(0, 5);
   return {
-    summary: value.summary.trim(),
-    criteria: criteriaKeys.map((key) => criteria.find((item) => item.key === key)),
+    summary,
+    criteria: criteriaKeys.map((key) => byKey.get(key)),
     strengths: safeList(value.strengths, 5, 300),
     improvements: safeList(value.improvements, 5, 300),
-    rewrites: rewrites.map((item) => {
-      if (!item || typeof item !== 'object') throw new Error('Invalid AI rewrite');
-      for (const key of ['original', 'better', 'why']) {
-        if (typeof item[key] !== 'string' || !item[key].trim() || item[key].length > 500) throw new Error('Invalid AI rewrite text');
-      }
-      return { original: item.original.trim(), better: item.better.trim(), why: item.why.trim() };
-    })
+    rewrites
   };
 }
 
@@ -306,8 +330,9 @@ async function callGeminiModel({ type, scenario, history, geminiKey, model, fetc
     if (!raw) throw new Error(`Empty AI response (finishReason=${payload.candidates?.[0]?.finishReason || 'none'})`);
     return normalizeAiResult(raw, type);
   } catch (error) {
-    console.error(`Gemini ${type} returned an unusable response: ${error.message} (length ${raw.length})`);
-    throw new HttpError(502, 'Phản hồi AI không hợp lệ. Hãy thử lại.');
+    console.error(`Gemini ${type} returned an unusable response from ${model}: ${error.message} (length ${raw.length})`);
+    // Another model may format its answer correctly, so let the caller try the next one.
+    throw retryable(new HttpError(502, 'Phản hồi AI không hợp lệ. Hãy thử lại.'));
   }
 }
 

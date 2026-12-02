@@ -9,7 +9,7 @@ import { once } from 'node:events';
 
 // Loading from a data URL also works in restrictive Windows sandboxes that deny module-path lstat.
 const source = readFileSync(join(process.cwd(), 'server.mjs'));
-const { createApp, clientIp, thinkingLevelFor } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
+const { createApp, clientIp, thinkingLevelFor, normalizeAiResult } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
 
 async function fixture(options = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'web-studio-'));
@@ -160,6 +160,29 @@ test('thinking is kept low per model, and a rejected thinking setting is retried
     assert.equal(res.status, 200);
     assert.deepEqual(bodies, [{ thinkingLevel: 'minimal' }, null]);
   } finally { await app.close(); }
+});
+
+test('feedback tolerates harmless format drift but still requires the four criteria', () => {
+  const drift = normalizeAiResult('```json\n' + JSON.stringify({
+    summary: 'Tốt.',
+    criteria: {
+      Clarity: { score: '4', comment: 'Rõ ý.' },
+      grammar: { score: 3.6, reason: 'Thiếu số nhiều.' },
+      'negotiation phrases': { score: 3, comment: 'Thêm câu điều kiện.' },
+      strategy: { score: 4, feedback: 'Có lý do.' }
+    },
+    strengths: ['a', 'b', 'c', 'd', 'e', 'f'],
+    rewrites: [{ original: '300 dollar', better: '$300 a month', why: 'Số nhiều.' }, { original: 'x' }]
+  }) + '\n```', 'feedback');
+  assert.deepEqual(drift.criteria.map((item) => [item.key, item.score]), [['clarity', 4], ['grammar', 4], ['negotiation_phrases', 3], ['strategy', 4]]);
+  assert.equal(drift.strengths.length, 5);
+  assert.deepEqual(drift.improvements, []);
+  assert.equal(drift.rewrites.length, 1);
+  assert.throws(() => normalizeAiResult(JSON.stringify({ summary: 'x', criteria: [{ key: 'clarity', score: 4, comment: 'ok' }] }), 'feedback'), /missing grammar/);
+  assert.throws(() => normalizeAiResult(JSON.stringify({ summary: 'x', criteria: [
+    { key: 'clarity', score: 9, comment: 'ok' }, { key: 'grammar', score: 3, comment: 'ok' },
+    { key: 'negotiation_phrases', score: 3, comment: 'ok' }, { key: 'strategy', score: 3, comment: 'ok' }
+  ] }), 'feedback'), /missing clarity/);
 });
 
 const ADMIN = { username: 'admin', password: 'admin-password-1' };
