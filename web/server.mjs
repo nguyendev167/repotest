@@ -242,11 +242,31 @@ function tokenMatches(given, expected) {
   return timingSafeEqual(a, b);
 }
 
-function createLimiter() {
+// Behind a hosting proxy every request comes from the proxy's address, so rate limits would be
+// shared by all users. With trustProxy = N (number of proxies in front of the app), the client
+// address is taken from X-Forwarded-For counting N entries from the right: proxies append, so the
+// rightmost entries are written by trusted proxies and anything further left may be forged.
+export function clientIp(req, trustProxy = 0) {
+  const direct = req.socket.remoteAddress || 'unknown';
+  if (!trustProxy) return direct;
+  const chain = String(req.headers['x-forwarded-for'] || '')
+    .split(',').map((part) => part.trim()).filter(Boolean);
+  return chain[Math.max(0, chain.length - trustProxy)] || direct;
+}
+
+function parseTrustProxy(value) {
+  if (value == null || value === '' || value === 'false') return 0;
+  if (value === 'true') return 1;
+  const hops = Number(value);
+  if (!Number.isInteger(hops) || hops < 0 || hops > 10) throw new Error('TRUST_PROXY phải là số nguyên 0–10 hoặc true/false.');
+  return hops;
+}
+
+function createLimiter(trustProxy = 0) {
   const attempts = new Map();
   const limit = (req, key, max) => {
     const now = Date.now();
-    const id = `${req.socket.remoteAddress || 'unknown'}:${key}`;
+    const id = `${clientIp(req, trustProxy)}:${key}`;
     const item = attempts.get(id);
     if (!item || item.until <= now) {
       attempts.set(id, { count: 1, until: now + 60_000 });
@@ -258,7 +278,7 @@ function createLimiter() {
     }
   };
   limit.exceeded = (req, key, max) => {
-    const item = attempts.get(`${req.socket.remoteAddress || 'unknown'}:${key}`);
+    const item = attempts.get(`${clientIp(req, trustProxy)}:${key}`);
     return Boolean(item && item.until > Date.now() && item.count >= max);
   };
   return limit;
@@ -488,14 +508,15 @@ export function createApp({
   adminPassword = process.env.ADMIN_PASSWORD,
   model = process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   fetchImpl = globalThis.fetch,
-  uploadLimit = 50 * 1024 * 1024
+  uploadLimit = 50 * 1024 * 1024,
+  trustProxy = parseTrustProxy(process.env.TRUST_PROXY)
 } = {}) {
   const seed = loadSeed(seedPath);
   const principleIds = new Set(seed.principles.map((item) => item.id));
   const seedDeckIds = new Set(seed.decks.map((item) => item.id));
   const uploadDir = join(dataDir, 'uploads');
   const store = createStore(dataDir);
-  const rateLimit = createLimiter();
+  const rateLimit = createLimiter(trustProxy);
 
   const sessions = new Map();
   const dummyHash = hashPassword('negolab-dummy-password');

@@ -9,7 +9,7 @@ import { once } from 'node:events';
 
 // Loading from a data URL also works in restrictive Windows sandboxes that deny module-path lstat.
 const source = readFileSync(join(process.cwd(), 'server.mjs'));
-const { createApp } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
+const { createApp, clientIp } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
 
 async function fixture(options = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'web-studio-'));
@@ -201,6 +201,36 @@ test('login is rate limited per IP and username', async () => {
     assert.equal((await c.login('admin', ADMIN.password)).status, 429);
     assert.equal((await c.login('someone-else', 'wrong-password')).status, 401);
   } finally { await app.close(); }
+});
+
+test('behind a trusted proxy, rate limits use the forwarded client address', async () => {
+  const failFiveTimes = async (c) => {
+    for (let i = 0; i < 5; i += 1) assert.equal((await c.login('admin', `wrong-password-${i}`)).status, 401);
+  };
+  // Default: the proxy address is shared, so one student's failures block everyone.
+  const direct = await adminFixture();
+  try {
+    await failFiveTimes(client(direct.base, { 'x-forwarded-for': '203.0.113.1' }));
+    assert.equal((await client(direct.base, { 'x-forwarded-for': '203.0.113.2' }).login('admin', ADMIN.password)).status, 429);
+  } finally { await direct.close(); }
+
+  const proxied = await adminFixture({ trustProxy: 1 });
+  try {
+    await failFiveTimes(client(proxied.base, { 'x-forwarded-for': '203.0.113.1' }));
+    assert.equal((await client(proxied.base, { 'x-forwarded-for': '203.0.113.1' }).login('admin', ADMIN.password)).status, 429);
+    assert.equal((await client(proxied.base, { 'x-forwarded-for': '203.0.113.2' }).login('admin', ADMIN.password)).status, 200);
+    // A client cannot dodge the limit by prepending a fake address: the proxy appends the real one last.
+    assert.equal((await client(proxied.base, { 'x-forwarded-for': '198.51.100.9, 203.0.113.1' }).login('admin', ADMIN.password)).status, 429);
+  } finally { await proxied.close(); }
+});
+
+test('clientIp counts trusted hops from the right of X-Forwarded-For', () => {
+  const req = (xff) => ({ socket: { remoteAddress: '10.0.0.5' }, headers: xff ? { 'x-forwarded-for': xff } : {} });
+  assert.equal(clientIp(req('1.1.1.1, 2.2.2.2'), 0), '10.0.0.5');
+  assert.equal(clientIp(req('1.1.1.1, 2.2.2.2'), 1), '2.2.2.2');
+  assert.equal(clientIp(req('1.1.1.1, 2.2.2.2'), 2), '1.1.1.1');
+  assert.equal(clientIp(req('2.2.2.2'), 3), '2.2.2.2');
+  assert.equal(clientIp(req(''), 1), '10.0.0.5');
 });
 
 test('every admin API group requires a session', async () => {
