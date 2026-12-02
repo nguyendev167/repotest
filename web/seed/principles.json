@@ -1,0 +1,234 @@
+{
+  "principles": [
+    {
+      "id": "respect-people",
+      "title": "Tôn trọng người đối thoại",
+      "description": "Giữ cuộc trao đổi hợp tác, tách vấn đề cần giải quyết khỏi con người.",
+      "order": 1
+    },
+    {
+      "id": "explore-interests",
+      "title": "Tìm hiểu lợi ích thực sự",
+      "description": "Hỏi và lắng nghe để hiểu nhu cầu đằng sau một đề xuất hoặc lập trường.",
+      "order": 2
+    },
+    {
+      "id": "clear-proposals",
+      "title": "Đề xuất rõ ràng",
+      "description": "Nêu mong muốn, điều kiện và lý do bằng cách diễn đạt cụ thể, lịch sự.",
+      "order": 3
+    },
+    {
+      "id": "mutual-gains",
+      "title": "Tìm phương án cùng có lợi",
+      "description": "Khám phá lựa chọn và trao đổi nhượng bộ có điều kiện thay vì nhượng bộ mơ hồ.",
+      "order": 4
+    },
+    {
+      "id": "objective-criteria",
+      "title": "Dựa trên tiêu chí khách quan",
+      "description": "Dùng dữ liệu, chuẩn chung hoặc bằng chứng để đánh giá một phương án.",
+      "order": 5
+    },
+    {
+      "id": "confirm-agreement",
+      "title": "Chốt thỏa thuận cụ thể",
+      "description": "Tóm tắt điểm đã thống nhất, phân công bước tiếp theo và xác nhận bằng văn bản.",
+      "order": 6
+    }
+  ],
+  "decks": [
+    {
+      "id": "sample-respect-people",
+      "title": "Cụm từ giữ đối thoại hợp tác",
+      "principleId": "respect-people",
+      "cards": [
+        {
+          "term": "I see your point.",
+          "meaning": "Tôi hiểu quan điểm của bạn.",
+          "example": "I see your point. The timeline is tight for both teams."
+        },
+        {
+          "term": "Let's focus on the issue.",
+          "meaning": "Hãy tập trung vào vấn đề cần giải quyết.",
+          "example": "Let's focus on the issue and look at the delivery schedule together."
+        },
+        {
+          "term": "I appreciate your concern.",
+          "meaning": "Tôi ghi nhận mối lo của bạn.",
+          "example": "I appreciate your concern about the additional cost."
+        },
+        {
+          "term": "Could we take a step back?",
+          "meaning": "Chúng ta có thể lùi lại một bước để nhìn toàn cảnh không?",
+          "example": "Could we take a step back and review what both sides need?"
+        },
+        {
+          "term": "We may see this differently.",
+          "meaning": "Có thể chúng ta nhìn nhận vấn đề này khác nhau.",
+          "example": "We may see this differently, so let's compare our assumptions."
+        }
+      ]
+    },
+    {
+      "id": "sample-explore-interests",
+      "title": "Cụm từ hỏi và lắng nghe",
+      "principleId": "explore-interests",
+      "cards": [
+        {
+          "term": "What matters most to you?",
+          "meaning": "Điều gì quan trọng nhất với bạn?",
+          "example": "What matters most to you: the price or the delivery date?"
+        },
+        {
+          "term": "Could you tell me more about that?",
+          "meaning": "Bạn có thể nói rõ hơn về điều đó không?",
+          "example": "Could you tell me more about why the deadline is fixed?"
+        },
+        {
+          "term": "If I understand correctly, ...",
+          "meaning": "Nếu tôi hiểu đúng thì...",
+          "example": "If I understand correctly, your team needs more time for testing."
+        },
+        {
+          "term": "What's driving that requirement?",
+          "meaning": "Điều gì dẫn đến yêu cầu đó?",
+          "example": "What's driving that requirement for weekly reporting?"
+        },
+        {
+          "term": "Let me make sure I understand.",
+          "meaning": "Để tôi xác nhận mình đã hiểu đúng.",
+          "example": "Let me make sure I understand. You need approval before Friday."
+        }
+      ]
+    },
+    {
+      "id": "sample-clear-proposals",
+      "title": "Cụm từ đưa ra đề xuất",
+      "principleId": "clear-proposals",
+      "cards": [
+        {
+          "term": "We'd like to propose ...",
+          "meaning": "Chúng tôi muốn đề xuất...",
+          "example": "We'd like to propose a two-week trial before signing a longer contract."
+        },
+        {
+          "term": "Would you be open to ...?",
+          "meaning": "Bạn có sẵn lòng cân nhắc... không?",
+          "example": "Would you be open to a phased delivery?"
+        },
+        {
+          "term": "Our priority is ...",
+          "meaning": "Ưu tiên của chúng tôi là...",
+          "example": "Our priority is a reliable delivery date."
+        },
+        {
+          "term": "We could start with ...",
+          "meaning": "Chúng ta có thể bắt đầu với...",
+          "example": "We could start with a smaller order and review the results."
+        },
+        {
+          "term": "How does that sound to you?",
+          "meaning": "Bạn thấy phương án đó thế nào?",
+          "example": "We can share the setup cost. How does that sound to you?"
+        }
+      ]
+    },
+    {
+      "id": "sample-mutual-gains",
+      "title": "Cụm từ trao đổi phương án",
+      "principleId": "mutual-gains",
+      "cards": [
+        {
+          "term": "If we ..., could you ...?",
+          "meaning": "Nếu chúng tôi..., bạn có thể... không?",
+          "example": "If we pay earlier, could you reduce the delivery fee?"
+        },
+        {
+          "term": "In exchange for ...",
+          "meaning": "Để đổi lấy...",
+          "example": "We can extend the contract in exchange for a lower monthly rate."
+        },
+        {
+          "term": "There may be room to adjust ...",
+          "meaning": "Có thể còn dư địa để điều chỉnh...",
+          "example": "There may be room to adjust the schedule if we reduce the scope."
+        },
+        {
+          "term": "Could we explore another option?",
+          "meaning": "Chúng ta có thể xem xét một phương án khác không?",
+          "example": "Could we explore another option that lowers the upfront cost?"
+        },
+        {
+          "term": "That works for us, provided that ...",
+          "meaning": "Phương án đó phù hợp với chúng tôi, với điều kiện là...",
+          "example": "That works for us, provided that support is included."
+        }
+      ]
+    },
+    {
+      "id": "sample-objective-criteria",
+      "title": "Cụm từ dùng dữ liệu và tiêu chí",
+      "principleId": "objective-criteria",
+      "cards": [
+        {
+          "term": "What criteria should we use?",
+          "meaning": "Chúng ta nên dùng tiêu chí nào?",
+          "example": "What criteria should we use to compare the two offers?"
+        },
+        {
+          "term": "Based on the available data, ...",
+          "meaning": "Dựa trên dữ liệu hiện có,...",
+          "example": "Based on the available data, this option has a lower total cost."
+        },
+        {
+          "term": "Could we compare the figures?",
+          "meaning": "Chúng ta có thể đối chiếu các con số không?",
+          "example": "Could we compare the figures before choosing a supplier?"
+        },
+        {
+          "term": "What evidence supports that estimate?",
+          "meaning": "Bằng chứng nào hỗ trợ cho ước tính đó?",
+          "example": "What evidence supports that estimate for the project timeline?"
+        },
+        {
+          "term": "Let's use the same standard for both options.",
+          "meaning": "Hãy áp dụng cùng một chuẩn cho cả hai phương án.",
+          "example": "Let's use the same standard for both options: total cost over one year."
+        }
+      ]
+    },
+    {
+      "id": "sample-confirm-agreement",
+      "title": "Cụm từ xác nhận thỏa thuận",
+      "principleId": "confirm-agreement",
+      "cards": [
+        {
+          "term": "To recap, we've agreed on ...",
+          "meaning": "Để tóm tắt, chúng ta đã thống nhất về...",
+          "example": "To recap, we've agreed on the price and the delivery date."
+        },
+        {
+          "term": "Let's confirm the next steps.",
+          "meaning": "Hãy xác nhận các bước tiếp theo.",
+          "example": "Let's confirm the next steps before we end the meeting."
+        },
+        {
+          "term": "Could you put that in writing?",
+          "meaning": "Bạn có thể xác nhận điều đó bằng văn bản không?",
+          "example": "Could you put that in writing so both teams have the same record?"
+        },
+        {
+          "term": "Who will be responsible for ...?",
+          "meaning": "Ai sẽ chịu trách nhiệm về...?",
+          "example": "Who will be responsible for sending the revised proposal?"
+        },
+        {
+          "term": "When should we review progress?",
+          "meaning": "Khi nào chúng ta nên xem lại tiến độ?",
+          "example": "When should we review progress on the first delivery?"
+        }
+      ]
+    }
+  ]
+}

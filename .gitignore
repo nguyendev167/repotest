@@ -1,0 +1,13 @@
+# Secrets: never commit real environment files
+.env
+.env.*
+!.env.example
+
+# Runtime data: accounts, uploaded lessons and decks
+data/
+web/data/
+
+node_modules/
+*.log
+.DS_Store
+Thumbs.db

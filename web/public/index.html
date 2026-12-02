@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0f1629" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Học cụm từ đàm phán tiếng Anh bằng thẻ ghi nhớ và quiz, luyện nói với AI và xem bài giảng của giáo viên." />
+    <title>NegoLab — Luyện đàm phán tiếng Anh</title>
+    <link rel="stylesheet" href="/styles.css?v=4" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Bỏ qua điều hướng</a>
+
+    <header class="topbar">
+      <button id="menu-toggle" class="icon-button" type="button" aria-controls="drawer" aria-expanded="false" aria-label="Mở menu điều hướng">
+        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+      </button>
+      <a class="brand" href="#/vocab" aria-label="NegoLab, trang Từ vựng">
+        <svg class="brand__mark" viewBox="0 0 40 40" width="34" height="34" aria-hidden="true" focusable="false">
+          <rect class="brand__mark-bg" x="1" y="1" width="38" height="38" rx="11" />
+          <path class="brand__mark-a" d="M9 11h14a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-8l-5 4v-4a4 4 0 0 1-4-4v-5a4 4 0 0 1 3-4z" />
+          <path class="brand__mark-b" d="M29 16h1a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3v3l-4-3h-6" />
+        </svg>
+        <span class="brand__name">NegoLab</span>
+      </a>
+      <nav class="topnav" aria-label="Chức năng chính">
+        <a class="topnav__link" href="#/vocab" data-nav="vocab">Từ vựng</a>
+        <a class="topnav__link" href="#/speaking" data-nav="speaking">Luyện nói</a>
+        <a class="topnav__link" href="#/lessons" data-nav="lessons">Bài giảng</a>
+      </nav>
+      <form class="search" role="search" id="search-form">
+        <label class="visually-hidden" for="search-input">Tìm bộ thẻ, bài giảng hoặc tình huống</label>
+        <svg class="search__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+        <input id="search-input" class="search__input" type="search" placeholder="Tìm bộ thẻ, bài giảng…" autocomplete="off" aria-describedby="search-status" />
+      </form>
+    </header>
+    <p id="search-status" class="visually-hidden" role="status" aria-live="polite"></p>
+
+    <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+    <nav id="drawer" class="drawer" aria-label="Điều hướng chính" hidden>
+      <div class="drawer__head">
+        <span class="brand__name">NegoLab</span>
+        <button id="drawer-close" class="icon-button" type="button" aria-label="Đóng menu">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" /></svg>
+        </button>
+      </div>
+      <ul class="drawer__list">
+        <li><a class="drawer__link" href="#/vocab" data-nav="vocab"><span class="drawer__icon drawer__icon--vocab" aria-hidden="true">Aa</span>Từ vựng</a></li>
+        <li><a class="drawer__link" href="#/speaking" data-nav="speaking"><span class="drawer__icon drawer__icon--speak" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span>Luyện nói</a></li>
+        <li><a class="drawer__link" href="#/lessons" data-nav="lessons"><span class="drawer__icon drawer__icon--lesson" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></svg></span>Bài giảng</a></li>
+      </ul>
+      <a class="drawer__admin" href="/admin">Quản trị</a>
+    </nav>
+
+    <main id="main-content" class="page" tabindex="-1">
+      <!-- TỪ VỰNG: danh sách bộ thẻ -->
+      <section id="view-vocab" class="view" aria-labelledby="vocab-title">
+        <div class="hero">
+          <div class="hero__intro">
+            <span class="hero__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="48" height="48" focusable="false"><rect x="6" y="10" width="28" height="32" rx="6" class="hero__icon-back" /><rect x="14" y="6" width="28" height="32" rx="6" class="hero__icon-front" /><path d="M21 18h14M21 24h10M21 30h12" class="hero__icon-line" /></svg>
+            </span>
+            <div>
+              <h1 id="vocab-title">Học cụm từ đàm phán</h1>
+              <p>Ôn cụm diễn đạt tiếng Anh theo từng nguyên tắc đàm phán bằng thẻ ghi nhớ, rồi tự kiểm tra bằng quiz ngắn.</p>
+            </div>
+          </div>
+          <div class="hero__actions">
+            <button id="hero-review" class="button button--primary button--block" type="button">Ôn thẻ</button>
+            <button id="hero-quiz" class="button button--secondary button--block" type="button">Làm quiz</button>
+            <button id="hero-howto" class="button button--ghost button--block" type="button" aria-expanded="false" aria-controls="howto">Cách học</button>
+          </div>
+        </div>
+        <div id="howto" class="panel howto" hidden>
+          <h2>Cách học hiệu quả</h2>
+          <ol>
+            <li>Chọn một bộ thẻ theo nguyên tắc bạn muốn luyện.</li>
+            <li>Đọc cụm tiếng Anh, tự đoán nghĩa rồi lật thẻ (bấm vào thẻ hoặc nhấn Enter/Space).</li>
+            <li>Đánh dấu <strong>Đã nhớ</strong> hoặc <strong>Chưa nhớ</strong>; cuối bộ có thể ôn lại các thẻ chưa nhớ.</li>
+            <li>Làm quiz 5 câu để kiểm tra, rồi thử dùng cụm từ trong phần Luyện nói.</li>
+          </ol>
+        </div>
+
+        <div class="dashboard">
+          <aside class="panel progress-card" aria-labelledby="progress-title">
+            <h2 id="progress-title">Tiến độ của bạn</h2>
+            <div class="progress-card__stats">
+              <p><strong id="progress-known">0</strong><span>thẻ đã nhớ</span></p>
+              <p><strong id="progress-decks">0</strong><span>bộ đã học</span></p>
+            </div>
+            <div class="meter" aria-hidden="true"><span id="progress-bar"></span></div>
+            <p id="progress-note" class="field-hint">Tiến độ chỉ lưu trên trình duyệt này.</p>
+          </aside>
+          <div class="feature-grid">
+            <a class="panel feature feature--speak" href="#/speaking">
+              <span class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span>
+              <span class="feature__body"><strong>Luyện nói với AI</strong><span>Đóng vai trong tình huống đàm phán và nhận nhận xét theo 4 tiêu chí.</span></span>
+            </a>
+            <a class="panel feature feature--lesson" href="#/lessons">
+              <span class="feature__icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></svg></span>
+              <span class="feature__body"><strong>Bài giảng</strong><span id="feature-lesson-text">Đọc bài, xem video và tài liệu giáo viên đăng.</span></span>
+            </a>
+          </div>
+        </div>
+
+        <div id="deck-groups" class="groups" aria-live="polite"></div>
+      </section>
+
+      <!-- TỪ VỰNG: màn học một bộ thẻ -->
+      <section id="view-deck" class="view" aria-labelledby="deck-title" hidden>
+        <a class="back-link" href="#/vocab">← Tất cả bộ thẻ</a>
+        <div class="study-head">
+          <div id="deck-cover-slot" class="study-head__cover"></div>
+          <div>
+            <p id="deck-principle" class="tag"></p>
+            <h1 id="deck-title" tabindex="-1">Bộ thẻ</h1>
+            <p id="deck-meta" class="study-head__meta"></p>
+          </div>
+        </div>
+        <div id="deck-state"></div>
+
+        <div id="study-area" class="study-grid">
+          <section class="panel flashcard-panel" aria-labelledby="flashcard-heading">
+            <div class="panel-head">
+              <h2 id="flashcard-heading">Thẻ ghi nhớ</h2>
+              <span id="card-progress" class="pill" aria-live="polite">0 / 0</span>
+            </div>
+            <div id="flashcard" class="flashcard" role="button" tabindex="-1" aria-disabled="true" aria-pressed="false" aria-describedby="flashcard-hint">
+              <span id="flashcard-side" class="flashcard__eyebrow">CỤM DIỄN ĐẠT</span>
+              <p id="flashcard-term" class="flashcard__term">Chọn bộ thẻ để bắt đầu</p>
+              <div class="flashcard__back" aria-live="polite">
+                <p id="flashcard-meaning" class="flashcard__meaning" hidden></p>
+                <p id="flashcard-example" class="flashcard__example" hidden></p>
+              </div>
+            </div>
+            <div class="card-actions">
+              <button id="prev-card" class="button button--ghost" type="button">← Thẻ trước</button>
+              <button id="flip-card" class="button button--primary" type="button">Lật thẻ <span aria-hidden="true">↻</span></button>
+              <button id="next-card" class="button button--ghost" type="button">Thẻ tiếp →</button>
+            </div>
+            <p id="flashcard-hint" class="field-hint">Bấm vào thẻ, hoặc chọn thẻ rồi nhấn Enter/Space để lật.</p>
+            <div class="card-actions card-actions--recall">
+              <button id="card-unknown" class="button button--danger" type="button">Chưa nhớ</button>
+              <button id="card-known" class="button button--secondary" type="button">Đã nhớ <span aria-hidden="true">✓</span></button>
+            </div>
+            <div id="card-summary" class="card-summary" tabindex="-1" hidden>
+              <p id="card-summary-text"></p>
+              <div class="card-actions">
+                <button id="review-unknown" class="button button--primary" type="button">Ôn lại thẻ chưa nhớ</button>
+                <button id="review-all" class="button button--ghost" type="button">Ôn lại từ đầu</button>
+              </div>
+            </div>
+          </section>
+
+          <section id="quiz-section" class="panel quiz-section" aria-labelledby="quiz-heading" tabindex="-1">
+            <div class="panel-head">
+              <h2 id="quiz-heading">Quiz ngắn</h2>
+            </div>
+            <p class="muted">Thử nhớ nghĩa và cách dùng cụm diễn đạt trong bộ thẻ này.</p>
+            <button id="quiz-start" class="button button--secondary" type="button" aria-describedby="quiz-reason">Bắt đầu quiz <span aria-hidden="true">↗</span></button>
+            <p id="quiz-reason" class="field-hint" aria-live="polite"></p>
+            <div id="quiz-panel" class="quiz-panel" hidden>
+              <p id="quiz-progress" class="quiz-progress" aria-live="polite"></p>
+              <h3 id="quiz-question" class="quiz-question"></h3>
+              <div id="quiz-options" class="quiz-options" role="group" aria-label="Các lựa chọn trả lời"></div>
+              <p id="quiz-feedback" class="quiz-feedback" role="status" aria-live="polite"></p>
+              <button id="quiz-next" class="button button--primary" type="button" hidden>Câu tiếp theo →</button>
+              <div id="quiz-results" class="quiz-results" tabindex="-1" aria-live="polite" hidden></div>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- LUYỆN NÓI: danh sách tình huống -->
+      <section id="view-speaking" class="view" aria-labelledby="speaking-title" hidden>
+        <div class="hero hero--compact">
+          <div class="hero__intro">
+            <span class="hero__icon hero__icon--speak" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></svg></span>
+            <div>
+              <h1 id="speaking-title">Luyện nói đàm phán</h1>
+              <p>Chọn một tình huống. AI đóng vai đối tác, bạn nói hoặc nhập từng lượt và nhận nhận xét theo 4 tiêu chí: rõ ý, ngữ pháp, cụm từ đàm phán, chiến lược.</p>
+            </div>
+          </div>
+        </div>
+        <div id="scenario-grid" class="card-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- LUYỆN NÓI: phòng luyện -->
+      <section id="view-practice" class="view" aria-labelledby="practice-title" hidden>
+        <a class="back-link" href="#/speaking">← Tất cả tình huống</a>
+        <div class="practice-grid">
+          <aside class="panel scenario-panel" aria-labelledby="practice-title">
+            <p id="scenario-level" class="tag"></p>
+            <h1 id="practice-title" tabindex="-1">Tình huống</h1>
+            <div id="scenario-description" class="scenario-description" aria-live="polite">Chọn tình huống để xem vai trò và mục tiêu đàm phán của bạn.</div>
+            <button id="start-session" class="button button--primary button--block" type="button">Bắt đầu luyện nói <span aria-hidden="true">↗</span></button>
+            <div class="rubric-preview">
+              <p>AI nhận xét theo 4 tiêu chí</p>
+              <ul>
+                <li>Rõ ý</li>
+                <li>Ngữ pháp</li>
+                <li>Cụm từ đàm phán</li>
+                <li>Chiến lược</li>
+              </ul>
+            </div>
+          </aside>
+
+          <div class="practice-main">
+            <section class="panel session-panel" aria-labelledby="session-heading">
+              <div class="session-header">
+                <h2 id="session-heading">Cuộc hội thoại</h2>
+                <div class="finish-wrap">
+                  <button id="finish-session" class="button button--secondary" type="button" aria-describedby="finish-hint">Kết thúc &amp; nhận xét</button>
+                  <p id="finish-hint" class="finish-hint">Cần ít nhất một lượt nói để nhận xét.</p>
+                </div>
+              </div>
+              <p id="session-status" class="session-status" role="status" aria-live="polite"><span class="status-dot" aria-hidden="true"></span> Bấm “Bắt đầu luyện nói” để bắt đầu.</p>
+              <div class="session-meta">
+                <p id="turn-meter" class="turn-meter" aria-live="polite">Mỗi buổi tối đa 12 lượt nói.</p>
+                <div class="tts-controls">
+                  <button id="tts-toggle" class="button button--ghost button--small" type="button" aria-pressed="true">Đọc câu trả lời: Bật</button>
+                  <button id="tts-stop" class="button button--ghost button--small" type="button" hidden>Dừng đọc</button>
+                  <span id="tts-status" class="tts-status" aria-live="polite"></span>
+                </div>
+              </div>
+              <div id="chat-log" class="chat-log" role="log" aria-label="Nội dung hội thoại" aria-live="polite" aria-relevant="additions text">
+                <div class="chat-empty">
+                  <strong>Buổi luyện đang chờ bạn</strong>
+                  <p>Bắt đầu để AI vào vai đối tác đàm phán.</p>
+                </div>
+              </div>
+              <div class="composer">
+                <label class="field-label" for="speech-input">Lời đàm phán của bạn</label>
+                <div class="composer__row">
+                  <button id="mic-button" class="button button--mic" type="button" aria-label="Bắt đầu nói" aria-pressed="false" title="Nói bằng micro"><span aria-hidden="true">◉</span><span class="mic-label" aria-hidden="true">Nói</span></button>
+                  <textarea id="speech-input" class="field-control composer__input" rows="2" placeholder="Nói bằng micro hoặc nhập câu tiếng Anh tại đây…"></textarea>
+                  <button id="send-turn" class="button button--primary composer__send" type="button">Gửi <span aria-hidden="true">↗</span></button>
+                </div>
+                <p class="field-hint">Lời nói sẽ hiện thành văn bản trước khi gửi. Bạn có thể sửa lại nếu cần. Enter để gửi, Shift+Enter để xuống dòng.</p>
+              </div>
+            </section>
+
+            <section id="feedback-panel" class="panel feedback-panel" aria-labelledby="feedback-heading" hidden>
+              <h2 id="feedback-heading">Nhận xét dành cho bạn</h2>
+              <div id="feedback-content" aria-live="polite"></div>
+              <div class="feedback-actions">
+                <button id="retry-scenario" class="button button--primary" type="button">Luyện lại tình huống</button>
+                <button id="change-scenario" class="button button--ghost" type="button">Đổi tình huống</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- BÀI GIẢNG: danh sách -->
+      <section id="view-lessons" class="view" aria-labelledby="lessons-title" hidden>
+        <div class="hero hero--compact">
+          <div class="hero__intro">
+            <span class="hero__icon hero__icon--lesson" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" focusable="false"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z" /></svg></span>
+            <div>
+              <h1 id="lessons-title">Bài giảng</h1>
+              <p>Bài đọc, video và tài liệu giáo viên đăng cho lớp. Lọc theo nguyên tắc đàm phán.</p>
+            </div>
+          </div>
+        </div>
+        <div id="lesson-filters" class="chip-row" role="group" aria-label="Lọc theo nguyên tắc"></div>
+        <div id="lesson-grid" class="card-grid" aria-live="polite"></div>
+      </section>
+
+      <!-- BÀI GIẢNG: chi tiết -->
+      <section id="view-lesson" class="view" aria-label="Chi tiết bài giảng" hidden>
+        <a class="back-link" href="#/lessons">← Tất cả bài giảng</a>
+        <article id="lesson-detail" class="panel lesson-detail"></article>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>NegoLab</span><span>Học từng cụm từ. Tự tin từng cuộc đối thoại.</span></footer>
+    <noscript><p class="noscript">Vui lòng bật JavaScript để sử dụng NegoLab.</p></noscript>
+    <script type="module" src="/app.js?v=4"></script>
+  </body>
+</html>
