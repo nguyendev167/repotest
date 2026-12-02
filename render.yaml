@@ -1,0 +1,27 @@
+# Render Blueprint for NegoLab (free demo plan).
+# Free instances have no persistent disk: lessons, uploads, uploaded decks and extra
+# accounts are lost on restart or sleep. Switch to a paid plan with a disk and set
+# DATA_DIR to its mount path to keep data.
+services:
+  - type: web
+    name: negolab
+    runtime: node
+    plan: free
+    rootDir: web
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/principles
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
+      - key: ADMIN_USERNAME
+        value: admin
+      # Secrets: entered in the Render dashboard when the Blueprint is created, never stored in Git.
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
