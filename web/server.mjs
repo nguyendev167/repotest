@@ -214,7 +214,7 @@ async function callGemini({ type, scenario, history, geminiKey, model, fetchImpl
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemText }] },
         contents: [{ role: 'user', parts: [{ text: makePrompt(type, scenario, history) }] }],
-        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: type === 'turn' ? 500 : 1800 }
+        generationConfig: { responseMimeType: 'application/json', maxOutputTokens: type === 'turn' ? 2048 : 4096 }
       }),
       signal: AbortSignal.timeout(20000)
     });
@@ -222,15 +222,26 @@ async function callGemini({ type, scenario, history, geminiKey, model, fetchImpl
     throw new HttpError(504, 'Không kết nối được AI. Hãy thử lại.');
   }
   if (!response.ok) {
+    // Log Google's status and short reason for the operator (never the key or the transcript).
+    const detail = await response.json().catch(() => null);
+    const reason = String(detail?.error?.status || '').slice(0, 60);
+    const message = String(detail?.error?.message || '').replace(/AIza[0-9A-Za-z_-]+/g, '[key]').slice(0, 300);
+    console.error(`Gemini ${type} failed: HTTP ${response.status} ${reason} model=${model} ${message}`);
     if (response.status === 429) throw new HttpError(429, 'AI đang bận. Hãy thử lại sau.');
+    if ([400, 401, 403, 404].includes(response.status)) {
+      // Bad key, key without access, or unknown model: retrying will not help, so say so.
+      throw new HttpError(503, 'AI trên máy chủ chưa được cấu hình đúng (khóa API hoặc model). Hãy báo giáo viên.');
+    }
     throw new HttpError(502, 'AI chưa thể trả lời. Hãy thử lại.');
   }
+  let raw = '';
   try {
     const payload = await response.json();
-    const raw = payload.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('');
-    if (!raw) throw new Error('Empty AI response');
+    raw = payload.candidates?.[0]?.content?.parts?.filter((part) => !part.thought).map((part) => part.text || '').join('') || '';
+    if (!raw) throw new Error(`Empty AI response (finishReason=${payload.candidates?.[0]?.finishReason || 'none'})`);
     return normalizeAiResult(raw, type);
-  } catch {
+  } catch (error) {
+    console.error(`Gemini ${type} returned an unusable response: ${error.message} (length ${raw.length})`);
     throw new HttpError(502, 'Phản hồi AI không hợp lệ. Hãy thử lại.');
   }
 }
