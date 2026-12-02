@@ -18,6 +18,8 @@ services:
         value: "1"
       - key: GEMINI_MODEL
         value: gemini-3.8-flash
+      - key: GEMINI_FALLBACK_MODELS
+        value: gemini-3.6-flash,gemini-3.5-flash-lite
       - key: ADMIN_USERNAME
         value: admin
       # Secrets: entered in the Render dashboard when the Blueprint is created, never stored in Git.

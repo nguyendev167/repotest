@@ -96,6 +96,47 @@ test('negotiation calls Gemini server-side and returns only the four agreed crit
   } finally { await app.close(); }
 });
 
+test('an overloaded Gemini model falls back to the next one; a bad key does not retry', async () => {
+  const turn = { scenarioId: 'internship_offer', history: [{ role: 'student', text: 'Could we discuss a stipend?' }] };
+  const post = (app) => fetch(`${app.base}/api/negotiation/turn`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(turn) });
+  const overloaded = () => new Response(JSON.stringify({ error: { code: 503, status: 'UNAVAILABLE', message: 'This model is currently experiencing high demand.' } }), { status: 503 });
+  const ok = () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"reply":"What would you propose?"}' }] } }] }), { status: 200 });
+  const modelOf = (url) => /models\/([^:]+):/.exec(url)[1];
+
+  let calls = [];
+  const fallback = await fixture({ model: 'primary', fallbackModels: ['backup-a', 'backup-b'], fetchImpl: async (url) => {
+    calls.push(modelOf(url));
+    return modelOf(url) === 'backup-a' ? ok() : overloaded();
+  } });
+  try {
+    const res = await post(fallback);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { reply: 'What would you propose?' });
+    assert.deepEqual(calls, ['primary', 'backup-a']);
+  } finally { await fallback.close(); }
+
+  calls = [];
+  const allBusy = await fixture({ model: 'primary', fallbackModels: ['backup-a'], fetchImpl: async (url) => { calls.push(modelOf(url)); return overloaded(); } });
+  try {
+    const res = await post(allBusy);
+    assert.equal(res.status, 503);
+    assert.match((await res.json()).error, /quá tải/);
+    assert.deepEqual(calls, ['primary', 'backup-a']);
+  } finally { await allBusy.close(); }
+
+  calls = [];
+  const badKey = await fixture({ model: 'primary', fallbackModels: ['backup-a'], fetchImpl: async (url) => {
+    calls.push(modelOf(url));
+    return new Response(JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', message: 'API key not valid.' } }), { status: 400 });
+  } });
+  try {
+    const res = await post(badKey);
+    assert.equal(res.status, 503);
+    assert.match((await res.json()).error, /cấu hình/);
+    assert.deepEqual(calls, ['primary']);
+  } finally { await badKey.close(); }
+});
+
 const ADMIN = { username: 'admin', password: 'admin-password-1' };
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
