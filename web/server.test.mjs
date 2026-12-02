@@ -9,7 +9,7 @@ import { once } from 'node:events';
 
 // Loading from a data URL also works in restrictive Windows sandboxes that deny module-path lstat.
 const source = readFileSync(join(process.cwd(), 'server.mjs'));
-const { createApp, clientIp } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
+const { createApp, clientIp, thinkingLevelFor } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
 
 async function fixture(options = {}) {
   const dir = await mkdtemp(join(tmpdir(), 'web-studio-'));
@@ -135,6 +135,31 @@ test('an overloaded Gemini model falls back to the next one; a bad key does not 
     assert.match((await res.json()).error, /cấu hình/);
     assert.deepEqual(calls, ['primary']);
   } finally { await badKey.close(); }
+});
+
+test('thinking is kept low per model, and a rejected thinking setting is retried without it', async () => {
+  assert.equal(thinkingLevelFor('gemini-3.5-flash-lite'), 'minimal');
+  assert.equal(thinkingLevelFor('gemini-3.6-flash'), 'minimal');
+  assert.equal(thinkingLevelFor('gemini-3.8-flash'), 'low');
+  assert.equal(thinkingLevelFor('some-future-model'), null);
+  assert.equal(thinkingLevelFor('gemini-3.8-flash', 'high'), 'high');
+  assert.equal(thinkingLevelFor('gemini-3.8-flash', 'default'), null);
+
+  const bodies = [];
+  const ok = () => new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"reply":"Go on."}' }] } }] }), { status: 200 });
+  const app = await fixture({ model: 'gemini-3.5-flash-lite', fallbackModels: [], fetchImpl: async (_url, options) => {
+    const body = JSON.parse(options.body);
+    bodies.push(body.generationConfig.thinkingConfig ?? null);
+    if (body.generationConfig.thinkingConfig) {
+      return new Response(JSON.stringify({ error: { code: 400, status: 'INVALID_ARGUMENT', message: 'Unknown name "thinkingLevel".' } }), { status: 400 });
+    }
+    return ok();
+  } });
+  try {
+    const res = await fetch(`${app.base}/api/negotiation/turn`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ scenarioId: 'internship_offer', history: [{ role: 'student', text: 'Hi' }] }) });
+    assert.equal(res.status, 200);
+    assert.deepEqual(bodies, [{ thinkingLevel: 'minimal' }, null]);
+  } finally { await app.close(); }
 });
 
 const ADMIN = { username: 'admin', password: 'admin-password-1' };
